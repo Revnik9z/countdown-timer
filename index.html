@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countdown Timer — Revnik9z</title>
+<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}h1{margin:0 0 4px}.sub{color:#9da7b3}input{background:#161b22;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:12px;font-size:16px;margin:8px}button{background:#238636;color:#fff;border:0;border-radius:8px;padding:12px 24px;font-size:16px;margin:6px;cursor:pointer}button.secondary{background:#21262d;color:#e6edf3}.grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0}.box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;min-width:90px}.num{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}.lbl{color:#9da7b3}#msg{font-size:20px}a{color:#58a6ff;text-decoration:none}footer{margin-top:32px;color:#9da7b3;font-size:14px}</style>
+</head><body>
+<h1>⏳ Countdown Timer</h1><p class="sub">Escolha uma data e veja a contagem regressiva ao vivo.</p>
+<div><input type="datetime-local" id="target"><button onclick="start()">Iniciar</button><button class="secondary" onclick="stop()">Parar</button></div>
+<div class="grid">
+<div class="box"><div class="num" id="d">0</div><div class="lbl">dias</div></div>
+<div class="box"><div class="num" id="h">0</div><div class="lbl">horas</div></div>
+<div class="box"><div class="num" id="m">0</div><div class="lbl">minutos</div></div>
+<div class="box"><div class="num" id="s">0</div><div class="lbl">segundos</div></div>
+</div>
+<p id="msg">Escolha uma data futura para começar.</p>
+<footer><a href="https://github.com/Revnik9z">Revnik9z</a></footer>
+<script>
+let timer=null;
+function update(){
+ const v=document.getElementById('target').value;if(!v)return;
+ const diff=new Date(v)-new Date();
+ if(diff<=0){clearInterval(timer);timer=null;['d','h','m','s'].forEach(id=>document.getElementById(id).textContent='0');document.getElementById('msg').textContent='🎉 Chegou a hora!';return}
+ const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,s=Math.floor(diff/1000)%60;
+ document.getElementById('d').textContent=d;document.getElementById('h').textContent=String(h).padStart(2,'0');document.getElementById('m').textContent=String(m).padStart(2,'0');document.getElementById('s').textContent=String(s).padStart(2,'0');
+ document.getElementById('msg').textContent='Faltam '+d+' dia(s) para '+new Date(v).toLocaleString('pt-BR');
+}
+function start(){
+ const v=document.getElementById('target').value;
+ if(!v){document.getElementById('msg').textContent='Escolha uma data primeiro.';return}
+ if(new Date(v)<=new Date()){document.getElementById('msg').textContent='A data precisa ser no futuro.';return}
+ clearInterval(timer);update();timer=setInterval(update,1000);
+}
+function stop(){clearInterval(timer);timer=null;document.getElementById('msg').textContent='Contagem parada.'}
+const def=new Date(Date.now()+7*86400000);def.setMinutes(def.getMinutes()-def.getTimezoneOffset());document.getElementById('target').value=def.toISOString().slice(0,16);start();
+</script></body></html>
