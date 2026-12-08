@@ -1,34 +1,453 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Countdown Timer — Revnik9z</title>
-<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}h1{margin:0 0 4px}.sub{color:#9da7b3}input{background:#161b22;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:12px;font-size:16px;margin:8px}button{background:#238636;color:#fff;border:0;border-radius:8px;padding:12px 24px;font-size:16px;margin:6px;cursor:pointer}button.secondary{background:#21262d;color:#e6edf3}.grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0}.box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;min-width:90px}.num{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}.lbl{color:#9da7b3}#msg{font-size:20px}a{color:#58a6ff;text-decoration:none}footer{margin-top:32px;color:#9da7b3;font-size:14px}</style>
-</head><body>
-<h1>⏳ Countdown Timer</h1><p class="sub">Escolha uma data e veja a contagem regressiva ao vivo.</p>
-<div><input type="datetime-local" id="target"><button onclick="start()">Iniciar</button><button class="secondary" onclick="stop()">Parar</button></div>
-<div class="grid">
-<div class="box"><div class="num" id="d">0</div><div class="lbl">dias</div></div>
-<div class="box"><div class="num" id="h">0</div><div class="lbl">horas</div></div>
-<div class="box"><div class="num" id="m">0</div><div class="lbl">minutos</div></div>
-<div class="box"><div class="num" id="s">0</div><div class="lbl">segundos</div></div>
-</div>
-<p id="msg">Escolha uma data futura para começar.</p>
-<footer><a href="https://github.com/Revnik9z">Revnik9z</a></footer>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countdown Timer — Count Down to Any Moment | Revnik9z</title>
+<meta name="description" content="A live countdown timer to any date and time, with quick presets, a progress bar and a shareable link. Built with HTML, CSS and JavaScript.">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg-soft: #171725;
+    --card: #1c1c2e;
+    --card-hover: #23233a;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f1f1f8;
+    --muted: #9a9ab0;
+    --accent: #8b5cf6;
+    --accent-soft: rgba(139, 92, 246, 0.15);
+    --accent-2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .hero {
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 45%, #6d28d9 100%);
+    padding: 48px 20px 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 0%, rgba(255,255,255,0.18), transparent 55%);
+    pointer-events: none;
+  }
+  .hero h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; position: relative; z-index: 1; }
+  .hero p { color: rgba(255, 255, 255, 0.85); margin-top: 10px; font-size: 1.05rem; position: relative; z-index: 1; }
+  .hero .badge {
+    display: inline-block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; position: relative; z-index: 1;
+  }
+  main { max-width: 720px; margin: -32px auto 0; padding: 0 16px 64px; position: relative; z-index: 1; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 20px;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+  .unit {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 8px 14px; text-align: center;
+  }
+  .unit .num {
+    font-size: clamp(1.7rem, 7vw, 2.6rem); font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; color: var(--accent-2);
+  }
+  .unit .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+  .progress-meta strong { color: var(--text); }
+  .progress-track {
+    height: 10px; background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    border-radius: 999px; transition: width 0.5s ease;
+  }
+  .message { text-align: center; font-size: 1.02rem; min-height: 1.6em; margin-bottom: 20px; }
+  .message .target-date { color: var(--accent-2); font-weight: 600; }
+  .message.finished { color: var(--green); font-weight: 700; font-size: 1.15rem; }
+  .controls { display: flex; flex-direction: column; gap: 12px; }
+  .picker-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .picker-row input[type="datetime-local"] {
+    flex: 1 1 220px; background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 1rem; outline: none;
+    color-scheme: dark;
+  }
+  .picker-row input[type="datetime-local"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn {
+    border: none; border-radius: 10px; padding: 12px 20px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #7c3aed; }
+  .btn-secondary { background: var(--bg-soft); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-row .btn { flex: 1 1 auto; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .presets .label { font-size: 0.85rem; color: var(--muted); margin-right: 2px; }
+  .preset-btn {
+    background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 8px 16px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .share-row { display: flex; gap: 10px; margin-top: 4px; }
+  .share-row input {
+    flex: 1; min-width: 0; background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: 0.85rem; outline: none;
+  }
+  .share-row input:focus { border-color: var(--accent); color: var(--text); }
+  .share-row .btn { padding: 10px 16px; font-size: 0.88rem; }
+  .copied { color: var(--green); font-size: 0.85rem; text-align: right; min-height: 1.2em; }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 8px; margin-top: 20px; }
+  footer a { color: var(--accent-2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 520px) {
+    .grid { gap: 8px; }
+    .unit { padding: 14px 4px 10px; }
+    .btn-row .btn { flex: 1 1 45%; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">Countdown Timer</span>
+    <h1>Every second counts</h1>
+    <p>Pick a date and watch the countdown tick live — then share it with anyone.</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="grid" aria-label="Countdown">
+        <div class="unit"><div class="num" id="days">0</div><div class="lbl">Days</div></div>
+        <div class="unit"><div class="num" id="hours">00</div><div class="lbl">Hours</div></div>
+        <div class="unit"><div class="num" id="minutes">00</div><div class="lbl">Minutes</div></div>
+        <div class="unit"><div class="num" id="seconds">00</div><div class="lbl">Seconds</div></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressStartLabel">Started now</span>
+          <strong id="progressPct">0%</strong>
+          <span id="progressEndLabel">Target</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <p class="message" id="message">Choose a future date and time to start the countdown.</p>
+
+      <div class="controls">
+        <div class="picker-row">
+          <input type="datetime-local" id="targetInput" aria-label="Target date and time">
+          <button class="btn btn-primary" id="startBtn" type="button">Start</button>
+        </div>
+
+        <div class="presets">
+          <span class="label">Quick presets:</span>
+          <button class="preset-btn" type="button" data-preset="1h">+1 hour</button>
+          <button class="preset-btn" type="button" data-preset="24h">+24 hours</button>
+          <button class="preset-btn" type="button" data-preset="7d">+7 days</button>
+          <button class="preset-btn" type="button" data-preset="newyear">New Year</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="stopBtn" type="button" disabled>Stop</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">Reset</button>
+        </div>
+
+        <div class="share-row">
+          <input type="text" id="shareLink" readonly aria-label="Shareable link" placeholder="Start a countdown to get a shareable link">
+          <button class="btn btn-secondary" id="copyBtn" type="button">Copy link</button>
+        </div>
+        <div class="copied" id="copiedMsg"></div>
+      </div>
+    </div>
+    <footer>
+      <p>Built with HTML, CSS &amp; JavaScript &middot; <a href="https://github.com/Revnik9z" target="_blank" rel="noopener">Diones &middot; Revnik9z</a></p>
+    </footer>
+  </main>
+
 <script>
-let timer=null;
-function update(){
- const v=document.getElementById('target').value;if(!v)return;
- const diff=new Date(v)-new Date();
- if(diff<=0){clearInterval(timer);timer=null;['d','h','m','s'].forEach(id=>document.getElementById(id).textContent='0');document.getElementById('msg').textContent='🎉 Chegou a hora!';return}
- const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,s=Math.floor(diff/1000)%60;
- document.getElementById('d').textContent=d;document.getElementById('h').textContent=String(h).padStart(2,'0');document.getElementById('m').textContent=String(m).padStart(2,'0');document.getElementById('s').textContent=String(s).padStart(2,'0');
- document.getElementById('msg').textContent='Faltam '+d+' dia(s) para '+new Date(v).toLocaleString('pt-BR');
-}
-function start(){
- const v=document.getElementById('target').value;
- if(!v){document.getElementById('msg').textContent='Escolha uma data primeiro.';return}
- if(new Date(v)<=new Date()){document.getElementById('msg').textContent='A data precisa ser no futuro.';return}
- clearInterval(timer);update();timer=setInterval(update,1000);
-}
-function stop(){clearInterval(timer);timer=null;document.getElementById('msg').textContent='Contagem parada.'}
-const def=new Date(Date.now()+7*86400000);def.setMinutes(def.getMinutes()-def.getTimezoneOffset());document.getElementById('target').value=def.toISOString().slice(0,16);start();
-</script></body></html>
+(function () {
+  "use strict";
+
+  var MS_DAY = 86400000;
+  var MS_HOUR = 3600000;
+  var MS_MIN = 60000;
+
+  var daysEl = document.getElementById("days");
+  var hoursEl = document.getElementById("hours");
+  var minutesEl = document.getElementById("minutes");
+  var secondsEl = document.getElementById("seconds");
+  var messageEl = document.getElementById("message");
+  var targetInput = document.getElementById("targetInput");
+  var startBtn = document.getElementById("startBtn");
+  var stopBtn = document.getElementById("stopBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var shareLinkEl = document.getElementById("shareLink");
+  var copyBtn = document.getElementById("copyBtn");
+  var copiedMsg = document.getElementById("copiedMsg");
+  var progressFill = document.getElementById("progressFill");
+  var progressBar = document.getElementById("progressBar");
+  var progressPct = document.getElementById("progressPct");
+  var progressStartLabel = document.getElementById("progressStartLabel");
+  var progressEndLabel = document.getElementById("progressEndLabel");
+
+  var timerId = null;
+  var targetMs = null;
+  var startMs = null;
+  var running = false;
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function toInputValue(date) {
+    var d = new Date(date.getTime() - date.getTimezoneOffset() * MS_MIN);
+    return d.toISOString().slice(0, 16);
+  }
+
+  function formatTarget(date) {
+    try {
+      return date.toLocaleString(undefined, {
+        weekday: "short", month: "short", day: "numeric",
+        year: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+    } catch (e) {
+      return date.toString();
+    }
+  }
+
+  function formatShort(date) {
+    try {
+      return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function setDigits(d, h, m, s) {
+    daysEl.textContent = String(d);
+    hoursEl.textContent = pad(h);
+    minutesEl.textContent = pad(m);
+    secondsEl.textContent = pad(s);
+  }
+
+  function setProgress(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    progressFill.style.width = clamped.toFixed(1) + "%";
+    progressBar.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    progressPct.textContent = Math.round(clamped) + "% elapsed";
+  }
+
+  function buildShareUrl(targetDate) {
+    var base = window.location.href.split("?")[0].split("#")[0];
+    return base + "?to=" + encodeURIComponent(targetDate.toISOString());
+  }
+
+  function updateShareLink() {
+    if (targetMs === null) {
+      shareLinkEl.value = "";
+      shareLinkEl.placeholder = "Start a countdown to get a shareable link";
+      return;
+    }
+    shareLinkEl.value = buildShareUrl(new Date(targetMs));
+  }
+
+  function update() {
+    if (targetMs === null) return;
+    var now = Date.now();
+    var diff = targetMs - now;
+
+    if (diff <= 0) {
+      stopTimer();
+      setDigits(0, 0, 0, 0);
+      setProgress(100);
+      messageEl.textContent = "Time's up — the moment has arrived!";
+      messageEl.classList.add("finished");
+      return;
+    }
+
+    var d = Math.floor(diff / MS_DAY);
+    var h = Math.floor(diff / MS_HOUR) % 24;
+    var m = Math.floor(diff / MS_MIN) % 60;
+    var s = Math.floor(diff / 1000) % 60;
+    setDigits(d, h, m, s);
+
+    if (startMs !== null && targetMs > startMs) {
+      setProgress(((now - startMs) / (targetMs - startMs)) * 100);
+    }
+
+    messageEl.classList.remove("finished");
+    messageEl.innerHTML = "Counting down to <span class=\"target-date\"></span>";
+    messageEl.querySelector(".target-date").textContent = formatTarget(new Date(targetMs));
+  }
+
+  function startTimer(targetDate) {
+    targetMs = targetDate.getTime();
+    startMs = Date.now();
+    running = true;
+    targetInput.value = toInputValue(targetDate);
+    progressStartLabel.textContent = "Started " + formatShort(new Date(startMs));
+    progressEndLabel.textContent = formatShort(targetDate);
+    updateShareLink();
+    update();
+    clearInterval(timerId);
+    timerId = setInterval(update, 1000);
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    copiedMsg.textContent = "";
+  }
+
+  function stopTimer() {
+    clearInterval(timerId);
+    timerId = null;
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  }
+
+  function resetAll() {
+    stopTimer();
+    targetMs = null;
+    startMs = null;
+    setDigits(0, 0, 0, 0);
+    setProgress(0);
+    progressStartLabel.textContent = "Started now";
+    progressEndLabel.textContent = "Target";
+    messageEl.classList.remove("finished");
+    messageEl.textContent = "Choose a future date and time to start the countdown.";
+    shareLinkEl.value = "";
+    shareLinkEl.placeholder = "Start a countdown to get a shareable link";
+    copiedMsg.textContent = "";
+    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+    var def = new Date(Date.now() + 7 * MS_DAY);
+    targetInput.value = toInputValue(def);
+  }
+
+  function applyPreset(kind) {
+    var now = new Date();
+    var target;
+    if (kind === "1h") {
+      target = new Date(now.getTime() + MS_HOUR);
+    } else if (kind === "24h") {
+      target = new Date(now.getTime() + MS_DAY);
+    } else if (kind === "7d") {
+      target = new Date(now.getTime() + 7 * MS_DAY);
+    } else if (kind === "newyear") {
+      target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+    } else {
+      return;
+    }
+    document.querySelectorAll(".preset-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-preset") === kind);
+    });
+    startTimer(target);
+  }
+
+  startBtn.addEventListener("click", function () {
+    var value = targetInput.value;
+    if (!value) {
+      messageEl.textContent = "Pick a date and time first.";
+      return;
+    }
+    var target = new Date(value);
+    if (isNaN(target.getTime())) {
+      messageEl.textContent = "That date could not be read. Pick a valid date and time.";
+      return;
+    }
+    if (target.getTime() <= Date.now()) {
+      messageEl.textContent = "The date needs to be in the future.";
+      return;
+    }
+    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+    startTimer(target);
+  });
+
+  stopBtn.addEventListener("click", function () {
+    stopTimer();
+    messageEl.classList.remove("finished");
+    messageEl.textContent = "Countdown paused. Press Start to resume.";
+  });
+
+  resetBtn.addEventListener("click", resetAll);
+
+  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyPreset(btn.getAttribute("data-preset"));
+    });
+  });
+
+  targetInput.addEventListener("change", function () {
+    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+  });
+
+  copyBtn.addEventListener("click", function () {
+    if (!shareLinkEl.value) {
+      copiedMsg.textContent = "Start a countdown first to get a link.";
+      return;
+    }
+    function done() { copiedMsg.textContent = "Link copied to clipboard!"; }
+    function failed() { copiedMsg.textContent = "Copy failed — select the link and copy it manually."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareLinkEl.value).then(done, failed);
+    } else {
+      shareLinkEl.select();
+      try {
+        document.execCommand("copy") ? done() : failed();
+      } catch (e) {
+        failed();
+      }
+    }
+  });
+
+  /* Restore a shared countdown from ?to=ISO, otherwise default to +7 days. */
+  (function init() {
+    var params = new URLSearchParams(window.location.search);
+    var toParam = params.get("to");
+    var restored = null;
+    if (toParam) {
+      var parsed = new Date(toParam);
+      if (!isNaN(parsed.getTime()) && parsed.getTime() > Date.now()) {
+        restored = parsed;
+      }
+    }
+    if (restored) {
+      startTimer(restored);
+    } else {
+      if (toParam) {
+        messageEl.textContent = "That shared date has already passed — pick a new one below.";
+      }
+      targetInput.value = toInputValue(new Date(Date.now() + 7 * MS_DAY));
+    }
+  })();
+})();
+</script>
+</body>
+</html>
