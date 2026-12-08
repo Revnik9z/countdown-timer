@@ -1,8 +1,16 @@
+<div align="center">
+
 # ⏳ Countdown Timer
 
 A live countdown timer to any date and time — with quick presets, a progress bar and a shareable link you can send to anyone.
 
-🔗 **Live demo:** https://revnik9z.github.io/countdown-timer/
+[![Live Demo](https://img.shields.io/badge/Live_Demo-revnik9z.github.io-181717?style=flat-square)](https://revnik9z.github.io/countdown-timer/)
+[![GitHub](https://img.shields.io/badge/GitHub-Revnik9z-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Revnik9z/countdown-timer)
+[![Instagram](https://img.shields.io/badge/Instagram-diones._santos-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/diones._santos)
+
+</div>
+
+---
 
 ## Features
 
@@ -30,6 +38,9 @@ Or try it online right now: https://revnik9z.github.io/countdown-timer/
 - **CSS** — custom dark theme, no frameworks
 - **JavaScript** — vanilla JS, no dependencies, URL parameters for sharing
 
+---
+
 ## Author
 
-**Diones · Revnik9z** — https://github.com/Revnik9z
+
+**Diones · Revnik9z · Brazil** — [Instagram](https://instagram.com/diones._santos) · [GitHub](https://github.com/Revnik9z)
